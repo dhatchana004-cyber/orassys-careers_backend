@@ -5,6 +5,15 @@ const { User, Job, Application } = require('../models');
 exports.createJob = async (req, res) => {
   try {
     req.body.createdBy = req.user.id;
+    if (req.body.location === undefined || req.body.location === null) {
+      req.body.location = '';
+    }
+    if (!req.body.experience) {
+      req.body.experience = '0-1 Years';
+    }
+    if (!req.body.status) {
+      req.body.status = 'published';
+    }
     const job = await Job.create(req.body);
     res.status(201).json({ success: true, data: job });
   } catch (error) {
@@ -35,6 +44,8 @@ exports.updateJob = async (req, res) => {
   try {
     const job = await Job.findByPk(req.params.id);
     if (!job) return res.status(404).json({ success: false, message: 'Job not found' });
+    if (req.body.location === null) req.body.location = '';
+    if (req.body.experience === null) req.body.experience = '0-1 Years';
     await job.update(req.body);
     res.status(200).json({ success: true, data: job });
   } catch (error) {

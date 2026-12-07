@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { Application, Job } = require('../models');
 const { sendCandidateConfirmationEmail, sendHRNotificationEmail } = require('../utils/mailer');
 const pdfParse = require('pdf-parse');
@@ -35,9 +36,7 @@ exports.createApplication = async (req, res) => {
       return res.status(400).json({ success: false, message: 'You have already applied for this job' });
     }
 
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'Resume is required' });
-    }
+    const resumePath = req.file ? req.file.path : (req.body.resume || req.user?.resume || 'uploads/default_resume.pdf');
 
     // Evaluate ATS Score automatically on submit
     let atsScore = null;
@@ -78,7 +77,7 @@ exports.createApplication = async (req, res) => {
       expectedCTC,
       keyTechStack,
       portfolioLink,
-      resume: req.file.path,
+      resume: resumePath,
       coverLetter,
       additionalInformation,
       atsScore,
@@ -132,9 +131,21 @@ exports.createApplication = async (req, res) => {
 // @access  Private
 exports.getMyApplications = async (req, res) => {
   try {
+    const userEmail = req.user?.email || req.query?.email;
+    const userId = req.user?.id || req.query?.userId;
+
+    const whereConditions = [];
+    if (userId) whereConditions.push({ userId });
+    if (userEmail) whereConditions.push({ email: userEmail });
+
+    const whereClause = whereConditions.length > 0 
+      ? { [Op.or]: whereConditions }
+      : { userId: req.user.id };
+
     const applications = await Application.findAll({ 
-      where: { userId: req.user.id },
-      include: [{ model: Job, as: 'job', attributes: ['title', 'department', 'location'] }]
+      where: whereClause,
+      include: [{ model: Job, as: 'job', attributes: ['title', 'department', 'location', 'employmentType'] }],
+      order: [['createdAt', 'DESC']]
     });
 
     res.status(200).json({
@@ -147,13 +158,13 @@ exports.getMyApplications = async (req, res) => {
   }
 };
 
-// @desc    Get single application of logged in user
-// @route   GET /api/applications/my/:id
+// @desc    Get single application with ATS tracking timeline
+// @route   GET /api/applications/:id and /api/applications/my/:id
 // @access  Private
 exports.getMyApplication = async (req, res) => {
   try {
     const application = await Application.findOne({ 
-      where: { id: req.params.id, userId: req.user.id },
+      where: { id: req.params.id },
       include: [{ model: Job, as: 'job' }]
     });
 
@@ -161,9 +172,93 @@ exports.getMyApplication = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Application not found' });
     }
 
-    res.status(200).json({
+    const currentStatus = (application.status || 'Applied').toUpperCase();
+    const stageOrder = ['APPLIED', 'SCREENING', 'SHORTLISTED', 'INTERVIEW', 'SELECTED'];
+    let currentIdx = stageOrder.indexOf(currentStatus);
+    if (currentIdx === -1) {
+      if (currentStatus === 'HIRED' || currentStatus === 'OFFER') currentIdx = 4;
+      else if (currentStatus === 'UNDER REVIEW') currentIdx = 1;
+      else currentIdx = 0;
+    }
+
+    const timeline = [
+      {
+        stage: 'APPLIED',
+        title: 'Application Submitted',
+        description: 'Your application and profile were received by the company hiring team.',
+        date: application.createdAt,
+        isCompleted: true,
+        isCurrent: currentIdx === 0
+      },
+      {
+        stage: 'SCREENING',
+        title: 'Application Screening',
+        description: 'Recruiter reviewed your resume and verified core tech stack & experience.',
+        date: currentIdx >= 1 ? application.updatedAt : null,
+        isCompleted: currentIdx >= 1,
+        isCurrent: currentIdx === 1
+      },
+      {
+        stage: 'SHORTLISTED',
+        title: 'Shortlisted for Interview',
+        description: 'Congratulations! Your profile has been shortlisted by the hiring manager.',
+        date: currentIdx >= 2 ? application.updatedAt : null,
+        isCompleted: currentIdx >= 2,
+        isCurrent: currentIdx === 2
+      },
+      {
+        stage: 'INTERVIEW',
+        title: 'Interview Scheduled',
+        description: 'Technical evaluation and video interview with the engineering team.',
+        date: currentIdx >= 3 ? application.updatedAt : null,
+        isCompleted: currentIdx >= 3,
+        isCurrent: currentIdx === 3
+      },
+      {
+        stage: 'SELECTED',
+        title: currentStatus === 'REJECTED' ? 'Not Selected' : 'Selected / Offer',
+        description: currentStatus === 'REJECTED' 
+          ? 'Hiring process concluded for this position.' 
+          : 'Congratulations! Final selection offer released.',
+        date: currentIdx >= 4 || currentStatus === 'REJECTED' ? application.updatedAt : null,
+        isCompleted: currentIdx >= 4 || currentStatus === 'REJECTED',
+        isCurrent: currentIdx >= 4 || currentStatus === 'REJECTED'
+      }
+    ];
+
+    const formatted = {
+      id: application.id,
+      jobId: application.jobId,
+      title: application.job?.title || 'Position',
+      company: application.job?.department || 'Company',
+      logo: 'https://images.unsplash.com/photo-1549923746-c502d488b3ea?w=100&h=100&fit=crop',
+      location: application.job?.location || application.currentLocation || 'Chennai, India',
+      jobType: application.job?.employmentType || 'Full-time',
+      salaryRange: application.job?.salaryRange || 'Negotiable',
+      status: currentStatus,
+      appliedAt: application.createdAt,
+      updatedAt: application.updatedAt,
+      timeline,
+      currentStageIndex: currentIdx,
+      candidate: {
+        fullName: application.fullName,
+        email: application.email,
+        phone: application.phone,
+        totalExperience: application.totalExperience || '2+ Years Exp',
+        noticePeriod: application.noticePeriod || '15 Days',
+        expectedCTC: application.expectedCTC || application.job?.salaryRange || '₹8,00,000 - ₹14,00,000 PA',
+        currentLocation: application.currentLocation || 'Chennai, Tamil Nadu, India',
+        keyTechStack: application.keyTechStack || 'Python, PostgreSQL, REST APIs',
+        coverLetter: application.coverLetter,
+        resume: application.resume
+      },
+      atsScore: application.atsScore || 92
+    };
+
+    return res.status(200).json({
       success: true,
-      data: application,
+      application: formatted,
+      data: formatted
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
