@@ -19,11 +19,11 @@ const sendCandidateConfirmationEmail = async ({ applicantName, applicantEmail, r
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 8px;">
       
-      <h2 style="color: #0284c7; margin-top: 0;">Thank you for applying to Tridin Software!</h2>
+      <h2 style="color: #1B5E3A; margin-top: 0;">Thank you for applying via JoBuffer!</h2>
       
       <p>Dear <strong>${applicantName}</strong>,</p>
       
-      <p>We have successfully received your application for the position of <strong>${roleTitle}</strong> through our hiring portal.</p>
+      <p>We have successfully received your application for the position of <strong>${roleTitle}</strong> through the <strong>JoBuffer</strong> hiring portal.</p>
       
       <p>Our talent acquisition team is currently reviewing your resume and profile. If your qualifications match our requirement, our team will get in touch with you to schedule an interview.</p>
       
@@ -53,9 +53,9 @@ const sendCandidateConfirmationEmail = async ({ applicantName, applicantEmail, r
   `;
 
   return await transporter.sendMail({
-    from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM}>`,
+    from: `"${process.env.SMTP_FROM_NAME || 'JoBuffer'}" <${process.env.SMTP_FROM}>`,
     to: applicantEmail,
-    subject: `Application Received for ${roleTitle} - Tridin Software`,
+    subject: `Application Received for ${roleTitle} - JoBuffer`,
     html,
   });
 };
@@ -69,7 +69,7 @@ const sendHRNotificationEmail = async (appData) => {
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 650px; margin: 0 auto; padding: 20px; color: #333; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 8px;">
       
-      <h2 style="color: #10b981; margin-top: 0;">🚀 New Job Application Received (via Orassys Portal)</h2>
+      <h2 style="color: #10b981; margin-top: 0;">🚀 New Job Application Received (via JoBuffer Portal)</h2>
       
       <p><strong>Position Applied:</strong> ${appData.roleTitle}</p>
       
@@ -91,8 +91,8 @@ const sendHRNotificationEmail = async (appData) => {
             <img src="${logoUrl}" alt="Tridin Software" style="width: 110px; height: auto; display: block;" />
           </td>
           <td style="padding-left: 15px; vertical-align: middle;">
-            <p style="margin: 0; font-weight: bold; color: #0f172a; font-size: 13px;">Tridin Automated HR Notification System</p>
-            <p style="margin: 2px 0; color: #64748b; font-size: 11px;">Orassys Career Portal Integration</p>
+            <p style="margin: 0; font-weight: bold; color: #0f172a; font-size: 13px;">JoBuffer Automated HR Notification System</p>
+            <p style="margin: 2px 0; color: #64748b; font-size: 11px;">JoBuffer Career Portal Integration</p>
           </td>
         </tr>
       </table>
@@ -101,7 +101,7 @@ const sendHRNotificationEmail = async (appData) => {
   `;
 
   const mailOptions = {
-    from: `"${appData.applicantName} (via Orassys Careers)" <${process.env.SMTP_FROM}>`,
+    from: `"${appData.applicantName} (via JoBuffer Careers)" <${process.env.SMTP_FROM}>`,
     to: process.env.HR_NOTIFICATION_EMAIL || 'career@tridinsoftware.com',
     subject: `🚀 New Job Application: ${appData.applicantName} for ${appData.roleTitle}`,
     html,
@@ -115,7 +115,38 @@ const sendHRNotificationEmail = async (appData) => {
   return await transporter.sendMail(mailOptions);
 };
 
+/**
+ * Send Offer Letter Email to Candidate
+ */
+const sendOfferLetterEmail = async ({ applicantName, applicantEmail, roleTitle, offerAttachment }) => {
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 8px;">
+      <h2 style="color: #1B5E3A; margin-top: 0;">🎉 Congratulations! Your JoBuffer Offer Letter is Ready</h2>
+      <p>Dear <strong>${applicantName}</strong>,</p>
+      <p>We are pleased to inform you that your offer letter for the position of <strong>${roleTitle}</strong> has been issued via the <strong>JoBuffer</strong> hiring portal.</p>
+      <p>Your offer letter is attached to this email, and you can also view and download it anytime from your JoBuffer Candidate Portal.</p>
+      <br/>
+      <p style="margin-bottom: 5px;">Best regards,</p>
+      <p style="margin: 0; font-weight: bold; color: #0f172a;">JoBuffer Recruitment Team</p>
+    </div>
+  `;
+
+  const mailOptions = {
+    from: `"${process.env.SMTP_FROM_NAME || 'JoBuffer'}" <${process.env.SMTP_FROM}>`,
+    to: applicantEmail,
+    subject: `🎉 Offer Letter for ${roleTitle} - JoBuffer`,
+    html,
+  };
+
+  if (offerAttachment) {
+    mailOptions.attachments = [offerAttachment];
+  }
+
+  return await transporter.sendMail(mailOptions);
+};
+
 module.exports = {
   sendCandidateConfirmationEmail,
-  sendHRNotificationEmail
+  sendHRNotificationEmail,
+  sendOfferLetterEmail
 };

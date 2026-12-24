@@ -1,4 +1,5 @@
 const { User, Job, Application } = require('../models');
+const { sendOfferLetterEmail } = require('../utils/mailer');
 
 // --- JOB MANAGEMENT ---
 
@@ -201,6 +202,15 @@ exports.deleteApplication = async (req, res) => {
       }
     }
 
+    if (application.offerLetter) {
+      const fs = require('fs');
+      const path = require('path');
+      const offerPath = path.join(__dirname, '../../uploads', application.offerLetter.split(/[\\/]/).pop());
+      if (fs.existsSync(offerPath)) {
+        fs.unlinkSync(offerPath);
+      }
+    }
+
     await application.destroy();
     res.status(200).json({ success: true, message: 'Application deleted successfully' });
   } catch (error) {
@@ -322,6 +332,69 @@ exports.batchScanApplicationsATS = async (req, res) => {
   } catch (error) {
     console.error('Error batch scanning ATS:', error);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Upload and send Offer Letter to candidate
+// @route   POST /api/admin/applications/:id/offer-letter
+// @access  Admin
+exports.uploadOfferLetter = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please upload an offer letter file (PDF, DOC, DOCX)' });
+    }
+
+    const application = await Application.findByPk(req.params.id, {
+      include: [{ model: Job, as: 'job' }]
+    });
+
+    if (!application) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
+    }
+
+    // Remove previous offer letter file if replacing
+    if (application.offerLetter) {
+      const fs = require('fs');
+      const path = require('path');
+      const prevPath = path.join(__dirname, '../../uploads', application.offerLetter.split(/[\\/]/).pop());
+      if (fs.existsSync(prevPath)) {
+        fs.unlinkSync(prevPath);
+      }
+    }
+
+    const markSelected = req.body?.markSelected !== 'false';
+    const updates = {
+      offerLetter: req.file.path,
+      offerLetterSentAt: new Date(),
+    };
+    if (markSelected) {
+      updates.status = 'Selected';
+    }
+
+    await application.update(updates);
+
+    try {
+      await sendOfferLetterEmail({
+        applicantName: application.fullName,
+        applicantEmail: application.email,
+        roleTitle: application.job?.title || 'Selected Role',
+        offerAttachment: {
+          filename: req.file.originalname,
+          path: req.file.path,
+        },
+      });
+    } catch (emailErr) {
+      console.error('Offer letter email error:', emailErr.message);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Offer letter uploaded and sent to candidate',
+      data: application,
+    });
+  } catch (error) {
+    console.error('Error uploading offer letter:', error);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 

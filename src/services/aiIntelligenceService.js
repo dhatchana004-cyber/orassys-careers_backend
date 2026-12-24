@@ -61,7 +61,7 @@ const ROLE_KNOWLEDGE_BASE = {
         difficulty: 'Medium',
         question: 'How do you structure the critical first 20 seconds of an outbound cold call to break defensive barriers, establish immediate credibility, and gain permission to ask diagnostic questions?',
         keywords: ['pattern interrupt', 'opening hook', 'credibility', 'permission', 'brevity', 'tonality', 'diagnostic questions'],
-        exemplar: 'I use a respectful pattern interrupt: "Hi [Name], this is [My Name] from ORASSYS. I know I caught you in the middle of your day—do you have 30 seconds for me to tell you why I called, and you can decide if it makes sense to continue?" This transparent, polite approach gives the prospect control, disarms sales resistance, and yields an 80%+ permission rate to proceed.'
+        exemplar: 'I use a respectful pattern interrupt: "Hi [Name], this is [My Name] from JoBuffer. I know I caught you in the middle of your day—do you have 30 seconds for me to tell you why I called, and you can decide if it makes sense to continue?" This transparent, polite approach gives the prospect control, disarms sales resistance, and yields an 80%+ permission rate to proceed.'
       },
       {
         id: 'tc-m3',
@@ -1665,7 +1665,7 @@ const processAIChatMessage = (message, openJobs = []) => {
       const skills = getJobSkills(specificJob);
       return {
         sender: 'ai',
-        text: `### 🎯 Key Skills Required for **${specificJob.title}**\n\nTo succeed in this role at ORASSYS (${specificJob.department || 'Technology'}), our recruiters look for:\n\n${skills.map(s => `• **${s}**`).join('\n')}\n\n**Experience Expected:** ${specificJob.experience || '0-3 Years'}\n**Location:** ${specificJob.location || 'Chennai / Hybrid'}\n\nWould you like to analyze how closely your resume matches these specific skills?`,
+        text: `### 🎯 Key Skills Required for **${specificJob.title}**\n\nTo succeed in this role at JoBuffer (${specificJob.department || 'Technology'}), our recruiters look for:\n\n${skills.map(s => `• **${s}**`).join('\n')}\n\n**Experience Expected:** ${specificJob.experience || '0-3 Years'}\n**Location:** ${specificJob.location || 'Chennai / Hybrid'}\n\nWould you like to analyze how closely your resume matches these specific skills?`,
         jobs: [{ id: specificJob.id, title: specificJob.title, department: specificJob.department, location: specificJob.location }],
         suggestions: [`Check my ATS match for ${specificJob.title}`, `Interview questions for ${specificJob.title}`, 'Analyze my skill gap']
       };
@@ -1680,7 +1680,7 @@ const processAIChatMessage = (message, openJobs = []) => {
 
       return {
         sender: 'ai',
-        text: `### 🛠️ In-Demand Skills for Current ORASSYS Openings\n\nHere are the primary technical and professional skills needed across our active positions:\n\n${roleBreakdown}\n\n💡 **Tip:** Use our **Skill Gap Analysis** tab to pick any of these roles and get a personalized 6-week learning curriculum!`,
+        text: `### 🛠️ In-Demand Skills for Current JoBuffer Openings\n\nHere are the primary technical and professional skills needed across our active positions:\n\n${roleBreakdown}\n\n💡 **Tip:** Use our **Skill Gap Analysis** tab to pick any of these roles and get a personalized 6-week learning curriculum!`,
         suggestions: ['Analyze my skill gap', 'How to format my resume for ATS?', 'What are the salary ranges?']
       };
     }
@@ -1712,7 +1712,7 @@ const processAIChatMessage = (message, openJobs = []) => {
 
     return {
       sender: 'ai',
-      text: `### 💰 Compensation & Salary Structure\n\nAt ORASSYS, salary is competitive and benchmarked against merit, technical test scores, and interview performance:\n\n• **Software Developers (Java / Python / MERN):** ₹4,50,000 – ₹10,00,000 / year\n• **DevOps & Cloud Engineers:** ₹6,00,000 – ₹14,00,000 / year\n• **Data Analysts:** ₹4,00,000 – ₹8,50,000 / year\n• **Telecalling & Business Development:** ₹2,80,000 – ₹6,00,000 / year + attractive incentives\n\n${specificJob ? `For **${specificJob.title}**, candidates with strong core competency and hands-on project depth receive top-bracket offers.` : ''}\n\n*All packages include health insurance, performance bonuses, and skill development allowances.*`,
+      text: `### 💰 Compensation & Salary Structure\n\nAt JoBuffer, salary is competitive and benchmarked against merit, technical test scores, and interview performance:\n\n• **Software Developers (Java / Python / MERN):** ₹4,50,000 – ₹10,00,000 / year\n• **DevOps & Cloud Engineers:** ₹6,00,000 – ₹14,00,000 / year\n• **Data Analysts:** ₹4,00,000 – ₹8,50,000 / year\n• **Telecalling & Business Development:** ₹2,80,000 – ₹6,00,000 / year + attractive incentives\n\n${specificJob ? `For **${specificJob.title}**, candidates with strong core competency and hands-on project depth receive top-bracket offers.` : ''}\n\n*All packages include health insurance, performance bonuses, and skill development allowances.*`,
       suggestions: ['What skills give higher salary?', 'How to apply for these jobs?', 'Practice interview to get higher score']
     };
   }
@@ -1736,7 +1736,7 @@ const processAIChatMessage = (message, openJobs = []) => {
   ) {
     return {
       sender: 'ai',
-      text: `### 🚀 How to Apply at ORASSYS (4 Easy Steps)\n\n1. **Browse Openings:** Explore current vacancies under the **Careers** page or from the cards below.\n2. **1-Click Apply:** Click **"Apply"** on your preferred position.\n3. **Upload Your Resume:** Submit your PDF or DOCX resume with verified phone and email.\n4. **Automated AI Screening & Recruiter Call:** Our system verifies keyword compatibility, and shortlisted candidates are contacted within 48–72 hours.\n\nReady to get started? Check out our top openings:`,
+      text: `### 🚀 How to Apply at JoBuffer (4 Easy Steps)\n\n1. **Browse Openings:** Explore current vacancies under the **Careers** page or from the cards below.\n2. **1-Click Apply:** Click **"Apply"** on your preferred position.\n3. **Upload Your Resume:** Submit your PDF or DOCX resume with verified phone and email.\n4. **Automated AI Screening & Recruiter Call:** Our system verifies keyword compatibility, and shortlisted candidates are contacted within 48–72 hours.\n\nReady to get started? Check out our top openings:`,
       jobs: openJobs.slice(0, 3).map(j => ({ id: j.id, title: j.title, department: j.department, location: j.location })),
       suggestions: ['Test my resume ATS score first', 'What skills are required?', 'Prepare for interview']
     };
@@ -1767,7 +1767,7 @@ const processAIChatMessage = (message, openJobs = []) => {
 
     return {
       sender: 'ai',
-      text: `### 🎙️ ORASSYS Interview Preparation Guide\n\nOur interview process typically includes:\n\n1. **Technical Round:** Questions on core language fundamentals (OOP, data structures), framework patterns, and database query optimization.\n2. **System / Problem-Solving Round:** Whiteboard discussion on how you diagnose bottlenecks, design APIs, and handle errors.\n3. **HR / Cultural Round:** Communication, collaborative spirit, and adaptability.\n\n💡 Head over to our **AI Interview Preparation** tab to take a simulated mock interview with real-time feedback and exemplar answers!`,
+      text: `### 🎙️ JoBuffer Interview Preparation Guide\n\nOur interview process typically includes:\n\n1. **Technical Round:** Questions on core language fundamentals (OOP, data structures), framework patterns, and database query optimization.\n2. **System / Problem-Solving Round:** Whiteboard discussion on how you diagnose bottlenecks, design APIs, and handle errors.\n3. **HR / Cultural Round:** Communication, collaborative spirit, and adaptability.\n\n💡 Head over to our **AI Interview Preparation** tab to take a simulated mock interview with real-time feedback and exemplar answers!`,
       suggestions: ['Practice technical interview', 'What skills do I need for developer roles?', 'Check my resume ATS score']
     };
   }
@@ -1876,7 +1876,7 @@ const processAIChatMessage = (message, openJobs = []) => {
 
     return {
       sender: 'ai',
-      text: `Here are the active positions matching your criteria at ORASSYS:`,
+      text: `Here are the active positions matching your criteria at JoBuffer:`,
       jobs: displayJobs.map(j => ({ id: j.id, title: j.title, department: j.department, location: j.location, experience: j.experience })),
       suggestions: ['What skills do I need for these roles?', 'How to apply?', 'Check my ATS score']
     };
@@ -1898,7 +1898,7 @@ const processAIChatMessage = (message, openJobs = []) => {
   ) {
     return {
       sender: 'ai',
-      text: `👋 **Vanakkam & Hello!** I am your **ORASSYS AI Career Assistant**.\n\nI can help you with:\n1. 🔍 **Exploring real job openings** & role requirements\n2. 🛠️ **Finding required skills** for any position\n3. 📄 **Evaluating resume ATS compatibility**\n4. 🎙️ **Practicing role-specific interview questions**\n5. 💰 **Salary ranges & application process**\n\nWhat would you like to explore today?`,
+      text: `👋 **Vanakkam & Hello!** I am your **JoBuffer AI Career Assistant**.\n\nI can help you with:\n1. 🔍 **Exploring real job openings** & role requirements\n2. 🛠️ **Finding required skills** for any position\n3. 📄 **Evaluating resume ATS compatibility**\n4. 🎙️ **Practicing role-specific interview questions**\n5. 💰 **Salary ranges & application process**\n\nWhat would you like to explore today?`,
       suggestions: [
         'What skills do I need for these roles?',
         'What jobs are open right now?',
@@ -1913,7 +1913,7 @@ const processAIChatMessage = (message, openJobs = []) => {
   // -------------------------------------------------------------
   return {
     sender: 'ai',
-    text: `I'm here to assist you with your career at ORASSYS! Whether you want to know **required skills for our roles**, explore **active job openings**, understand **salary benchmarks**, or **prepare for technical interviews**, I'm ready to guide you.\n\nChoose an option below or type any specific question!`,
+    text: `I'm here to assist you with your career at JoBuffer! Whether you want to know **required skills for our roles**, explore **active job openings**, understand **salary benchmarks**, or **prepare for technical interviews**, I'm ready to guide you.\n\nChoose an option below or type any specific question!`,
     suggestions: [
       'What skills do I need for these roles?',
       'What jobs are open right now?',
@@ -2015,7 +2015,7 @@ const detectSuspiciousAndDuplicateJobs = (newJob, existingJobs = []) => {
     hasDuplicates: duplicates.length > 0,
     detectedFlags: flags,
     recommendations: flags.length === 0
-      ? ['Job adheres to ORASSYS quality standards and safety guidelines.']
+      ? ['Job adheres to JoBuffer quality standards and safety guidelines.']
       : flags.map(f => f.message)
   };
 };

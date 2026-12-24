@@ -3,10 +3,11 @@ const {
   createJob, getJobs, getJob, updateJob, deleteJob, updateJobStatus,
   getUsers, getUser, updateUserStatus, deleteUser,
   getApplications, getApplication, updateApplicationStatus, deleteApplication,
-  scanApplicationATS, batchScanApplicationsATS,
+  scanApplicationATS, batchScanApplicationsATS, uploadOfferLetter,
   getDashboardStats 
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -38,5 +39,6 @@ router.patch('/applications/:id/status', updateApplicationStatus);
 router.delete('/applications/:id', deleteApplication);
 router.post('/applications/:id/scan-ats', scanApplicationATS);
 router.post('/applications/batch-scan-ats', batchScanApplicationsATS);
+router.post('/applications/:id/offer-letter', upload.single('offerLetter'), uploadOfferLetter);
 
 module.exports = router;

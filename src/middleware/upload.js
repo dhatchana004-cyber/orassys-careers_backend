@@ -21,7 +21,7 @@ const storage = multer.diskStorage({
 // Check file type
 function checkFileType(file, cb) {
   // Allowed ext
-  const filetypes = /pdf|doc|docx/;
+  const filetypes = /pdf|doc|docx|png|jpg|jpeg/;
   // Check ext
   const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
   // Check mime
@@ -32,14 +32,13 @@ function checkFileType(file, cb) {
   if (mimetype && extname) {
     return cb(null, true);
   } else {
-    cb(new Error('Error: Resumes Only! (PDF, DOC, DOCX)'));
+    cb(new Error('Error: Only PDF, DOC, DOCX, PNG, JPG files are allowed!'));
   }
 }
 
-// Init upload
+// Init upload (no file size limit)
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: function (req, file, cb) {
     checkFileType(file, cb);
   },

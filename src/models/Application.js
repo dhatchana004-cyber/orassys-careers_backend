@@ -74,6 +74,16 @@ const Application = sequelize.define('Application', {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: null,
+  },
+  offerLetter: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null,
+  },
+  offerLetterSentAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    defaultValue: null,
   }
 }, {
   indexes: [

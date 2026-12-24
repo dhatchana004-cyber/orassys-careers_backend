@@ -252,7 +252,9 @@ exports.getMyApplication = async (req, res) => {
         coverLetter: application.coverLetter,
         resume: application.resume
       },
-      atsScore: application.atsScore || 92
+      atsScore: application.atsScore || 92,
+      offerLetter: application.offerLetter || null,
+      offerLetterSentAt: application.offerLetterSentAt || null
     };
 
     return res.status(200).json({

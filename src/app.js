@@ -138,7 +138,7 @@ app.get(['/api/notifications', '/api/candidates/notifications'], async (req, res
 
       apps.forEach(app => {
         const jobTitle = app.job?.title || 'Applied Role';
-        const company = app.job?.department || 'Orassys Partner';
+        const company = app.job?.department || 'JoBuffer Partner';
         const st = (app.status || '').toUpperCase();
 
         if (st === 'SHORTLISTED') {
